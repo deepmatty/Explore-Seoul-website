@@ -1,3 +1,44 @@
 body {
   background-image: url("images/oak-bg.jpg");
 }
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+html,
+body {
+  height: 100%;
+  width: 100%;
+}
+#mapContainer,
+#infoContainer {
+  width: 100%;
+}
+#infoContainer {
+  height: 25%;
+}
+#mapContainer {
+  height: 75%;
+}
+
+@media screen and (min-width: 480px) {
+  #mapContainer,
+  #infoContainer {
+    display: inline-block;
+  }
+  #infoContainer {
+    height: 100%;
+    width: 25%;
+    padding: 1em 0 1em 0;
+    text-align: center;
+  }
+  #mapContainer {
+    float: right;
+    height: 100%;
+    width: 75%;
+  }
+  #map {
+    height: 100%;
+  }
+}

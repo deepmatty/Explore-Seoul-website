@@ -2,9 +2,44 @@
 <html>
   <head>
     <link rel="stylesheet" href="style.css" />
-    <title>My web page</title>
+    <meta charset="utf-8" />
+    <title>Kakao 지도 시작하기</title>
   </head>
   <body>
-    <h1>EVENT Map</h1>
+    <div id="mapContainer"></div>
+    <div id="infoContainer">
+      <p>지도 정보</p>
+    </div>
+    <script src="config.js"></script>
+
+    <script>
+      var script = document.createElement("script");
+      script.type = "text/javascript";
+      script.src =
+        "https://dapi.kakao.com/v2/maps/sdk.js?appkey=" +
+        CONFIG.KAKAO_API_KEY +
+        "&autoload=false";
+      script.onload = function () {
+        kakao.maps.load(function () {
+          var container = document.getElementById("mapContainer");
+          var options = {
+            center: new kakao.maps.LatLng(33.450701, 126.570667),
+            level: 3,
+          };
+
+          var map = new kakao.maps.Map(container, options);
+        });
+      };
+      document.head.appendChild(script);
+    </script>
+    <script>
+      var container = document.getElementById("mapContainer");
+      var options = {
+        center: new kakao.maps.LatLng(33.450701, 126.570667),
+        level: 3,
+      };
+
+      var map = new kakao.maps.Map(container, options);
+    </script>
   </body>
 </html>
