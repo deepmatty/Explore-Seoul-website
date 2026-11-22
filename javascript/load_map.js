@@ -1,0 +1,121 @@
+var script = document.createElement("script");
+script.type = "text/javascript";
+const API_KEY = CONFIG.KAKAO_API_KEY;
+script.src =
+  "https://dapi.kakao.com/v2/maps/sdk.js?appkey=" + API_KEY + "&autoload=false";
+script.onload = function () {
+  kakao.maps.load(function () {
+    var container = document.getElementById("mapContainer");
+    var options = {
+      center: new kakao.maps.LatLng(33.450701, 126.570667),
+      level: 3,
+    };
+
+    window.eventMap = new kakao.maps.Map(container, options);
+    window.eventMarkers = [];
+    window.eventInfoWindow = new kakao.maps.InfoWindow({ zIndex: 1 });
+
+    window.displayEventsOnMap = function (events) {
+      window.eventItems = events;
+      window.eventMarkers.forEach(function (marker) {
+        marker.setMap(null);
+      });
+      window.eventMarkers = [];
+      window.eventInfoWindow.close();
+
+      var bounds = new kakao.maps.LatLngBounds();
+      var markerCount = 0;
+
+      events.forEach(function (event) {
+        var longitude = Number(event.mapx);
+        var latitude = Number(event.mapy);
+
+        if (!Number.isFinite(longitude) || !Number.isFinite(latitude) ||
+            longitude === 0 || latitude === 0) {
+          delete event._markerIndex;
+          return;
+        }
+
+        var position = new kakao.maps.LatLng(latitude, longitude);
+        var marker = new kakao.maps.Marker({
+          position: position,
+          title: event.title || "Untitled Event",
+        });
+
+        marker.setMap(window.eventMap);
+        event._markerIndex = markerCount;
+        window.eventMarkers.push(marker);
+
+        kakao.maps.event.addListener(marker, "click", function () {
+          window.focusItem(markerCount);
+        });
+
+        bounds.extend(position);
+        markerCount += 1;
+      });
+
+      if (markerCount > 0) {
+        if (markerCount === 1) {
+          window.eventMap.setLevel(3);
+          window.eventMap.setCenter(bounds.getNorthEast());
+        } else {
+          window.eventMap.setBounds(bounds);
+        }
+      }
+
+      var cards = document.querySelectorAll(".event-card");
+      events.forEach(function (event, eventIndex) {
+        if (typeof event._markerIndex === "number" && cards[eventIndex]) {
+          cards[eventIndex].dataset.markerIndex = String(event._markerIndex);
+        }
+      });
+
+      window.pendingEvents = null;
+    };
+
+    window.focusItem = function (markerIndex) {
+      var marker = window.eventMarkers[markerIndex];
+      if (!marker) {
+        return;
+      }
+
+      var events = window.eventItems;
+      var event = Array.isArray(events)
+        ? events.find(function (item) {
+            return item._markerIndex === markerIndex;
+          })
+        : null;
+
+      var position = marker.getPosition();
+      window.eventMap.setLevel(3);
+      window.eventMap.panTo(position);
+      var infoContent = document.createElement("div");
+      infoContent.style.padding = "8px";
+      infoContent.style.minWidth = "180px";
+      infoContent.style.fontSize = "13px";
+
+      var title = document.createElement("strong");
+      title.textContent = event ? event.title : "Event";
+      var address = document.createElement("span");
+      address.textContent = event && event.addr1 ? event.addr1 : "";
+
+      infoContent.appendChild(title);
+      infoContent.appendChild(document.createElement("br"));
+      infoContent.appendChild(address);
+      window.eventInfoWindow.setContent(infoContent);
+      window.eventInfoWindow.open(window.eventMap, marker);
+
+      var card = document.querySelector(
+        '.event-card[data-marker-index="' + markerIndex + '"]',
+      );
+      if (card) {
+        card.scrollIntoView({ block: "nearest" });
+      }
+    };
+
+    if (window.pendingEvents) {
+      window.displayEventsOnMap(window.pendingEvents);
+    }
+  });
+};
+document.head.appendChild(script);

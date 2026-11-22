@@ -6,36 +6,27 @@
     <title>Kakao 지도 시작하기</title>
   </head>
   <body>
+    <div class="topnav">
+      Alive in Seoul
+      <div class="search-container">
+        <form action="/action_page.php">
+          <input type="text" placeholder="Search.." name="search" />
+          <button type="submit"><i class="search-icon"></i></button>
+        </form>
+      </div>
+    </div>
     <div id="mapContainer"></div>
     <div id="infoContainer">
-      <p>지도 정보</p>
-    </div>
-    <script src="config.js"></script>
-
-    <script>
-      var script = document.createElement("script");
-      script.type = "text/javascript";
-      script.src =
-        "https://dapi.kakao.com/v2/maps/sdk.js?appkey=" +
-        CONFIG.KAKAO_API_KEY +
-        "&autoload=false";
-      script.onload = function () {
-        kakao.maps.load(function () {
-          var container = document.getElementById("mapContainer");
-          var options = {
-            center: new kakao.maps.LatLng(33.450701, 126.570667),
-            level: 3,
-          };
-
-          var map = new kakao.maps.Map(container, options);
-          var markerPosition = new kakao.maps.LatLng(33.450701, 126.570667);
-          var marker = new kakao.maps.Marker({
-            position: markerPosition,
-          });
-          marker.setMap(map);
+      <div id="eventList" class="event-grid"></div>
+      <script>
+        // Fetch and display events when the page loads
+        document.addEventListener("DOMContentLoaded", () => {
+          fetchEvents();
         });
-      };
-      document.head.appendChild(script);
-    </script>
+      </script>
+    </div>
+    <script src="javascript/config.js"></script>
+    <script src="javascript/fetch_events.js"></script>
+    <script src="javascript/load_map.js"></script>
   </body>
 </html>
