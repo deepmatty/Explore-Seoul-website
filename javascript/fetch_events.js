@@ -48,6 +48,13 @@ async function displayEvents(events) {
 
   events.forEach((event) => {
     const card = document.createElement("article");
+    var mainTitle = event.title;
+    var koreanTitle = "";
+    const match = mainTitle?.match(/^([^(]+?)\s*\(([^)]+)\)$/);
+    if (match) {
+      mainTitle = match[1].trim();
+      koreanTitle = match[2].trim();
+    }
     card.className = "event-card";
     if (typeof event._markerIndex === "number") {
       card.dataset.markerIndex = String(event._markerIndex);
@@ -55,20 +62,37 @@ async function displayEvents(events) {
 
     const title = document.createElement("h3");
     title.className = "event-card__title";
-    title.textContent = event.title || "Untitled Event";
+    title.textContent = mainTitle || "Untitled Event";
+
+    const koreanTitleElement = document.createElement("p");
+    koreanTitleElement.className = "event-card__korean-title";
+    koreanTitleElement.textContent = koreanTitle;
 
     const address = document.createElement("p");
     address.className = "event-card__address";
     address.textContent = event.addr1 || "Address unavailable";
 
     card.appendChild(title);
+    if (koreanTitle) {
+      card.appendChild(koreanTitleElement);
+    }
     card.appendChild(address);
 
     if (event.eventstartdate || event.eventenddate) {
       const dateText = document.createElement("p");
+      var eventStartDate = event.eventstartdate;
+      var startYear = eventStartDate ? eventStartDate.substring(0, 4) : "";
+      var startMonth = eventStartDate ? eventStartDate.substring(4, 6) : "";
+      var startDay = eventStartDate ? eventStartDate.substring(6, 8) : "";
+      var eventStartDateFormatted = `${startYear}-${startMonth}-${startDay}`;
+      var eventEndDate = event.eventenddate;
+      var endYear = eventEndDate ? eventEndDate.substring(0, 4) : "";
+      var endMonth = eventEndDate ? eventEndDate.substring(4, 6) : "";
+      var endDay = eventEndDate ? eventEndDate.substring(6, 8) : "";
+      var eventEndDateFormatted = `${endYear}-${endMonth}-${endDay}`;
       dateText.className = "event-card__date";
       dateText.textContent =
-        `${event.eventstartdate ?? ""} ~ ${event.eventenddate ?? ""}`.trim();
+        `${eventStartDateFormatted} ~ ${eventEndDateFormatted}`.trim();
       card.appendChild(dateText);
     }
 

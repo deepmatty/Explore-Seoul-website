@@ -139,18 +139,76 @@ script.onload = function () {
       window.eventInfoWindow.setPosition(position);
       window.eventInfoWindow.setMap(window.eventMap);
 
-      var card = document.querySelector(
-        '.event-card[data-marker-index="' + markerIndex + '"]',
-      );
+      window.displayInfoOverlay(event);
+    };
 
-      document.querySelectorAll(".event-card").forEach(function (item) {
-        item.classList.remove("event-card--selected");
+    window.displayInfoOverlay = function (event) {
+      var eventList = document.getElementById("eventList");
+      if (eventList) {
+        eventList.style.display = "none";
+      }
+
+      var existingOverlay = document.getElementById("selectedEventOverlay");
+      if (existingOverlay) {
+        existingOverlay.remove();
+      }
+
+      var overlay = document.createElement("div");
+      overlay.id = "selectedEventOverlay";
+      overlay.className = "info-overlay";
+
+      var closeButton = document.createElement("button");
+      closeButton.type = "button";
+      closeButton.className = "info-overlay_close-button";
+      closeButton.setAttribute("aria-label", "Close event details");
+
+      closeButton.addEventListener("click", function () {
+        overlay.remove();
+        if (eventList) {
+          eventList.style.display = "";
+        }
       });
 
-      if (card) {
-        card.classList.add("event-card--selected");
-        card.scrollIntoView({ block: "nearest" });
+      var title = document.createElement("strong");
+      title.className = "title";
+      title.textContent = event.title || "Untitled Event";
+
+      var details = document.createElement("ul");
+
+      if (event.addr1) {
+        var addressRow = document.createElement("li");
+        var address = document.createElement("span");
+        address.className = "address";
+        address.textContent = event.addr1;
+        addressRow.appendChild(address);
+        details.appendChild(addressRow);
       }
+
+      if (event.eventstartdate || event.eventenddate) {
+        var dateRow = document.createElement("li");
+        var date = document.createElement("span");
+        date.className = "details";
+        // Format the date as YYYY-MM-DD
+        var eventStartDate = event.eventstartdate;
+        var startYear = eventStartDate ? eventStartDate.substring(0, 4) : "";
+        var startMonth = eventStartDate ? eventStartDate.substring(4, 6) : "";
+        var startDay = eventStartDate ? eventStartDate.substring(6, 8) : "";
+        var eventStartDateFormatted = `${startYear}-${startMonth}-${startDay}`;
+        var eventEndDate = event.eventenddate;
+        var endYear = eventEndDate ? eventEndDate.substring(0, 4) : "";
+        var endMonth = eventEndDate ? eventEndDate.substring(4, 6) : "";
+        var endDay = eventEndDate ? eventEndDate.substring(6, 8) : "";
+        var eventEndDateFormatted = `${endYear}-${endMonth}-${endDay}`;
+        date.textContent =
+          `${eventStartDateFormatted} - ${eventEndDateFormatted}`.trim();
+        dateRow.appendChild(date);
+        details.appendChild(dateRow);
+      }
+
+      overlay.appendChild(closeButton);
+      overlay.appendChild(title);
+      overlay.appendChild(details);
+      document.getElementById("infoContainer").appendChild(overlay);
     };
 
     if (window.pendingEvents) {
