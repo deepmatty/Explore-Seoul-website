@@ -13,7 +13,11 @@ script.onload = function () {
 
     window.eventMap = new kakao.maps.Map(container, options);
     window.eventMarkers = [];
-    window.eventInfoWindow = new kakao.maps.InfoWindow({ zIndex: 1 });
+    window.eventMarkerData = [];
+    window.eventInfoWindow = new kakao.maps.InfoWindow({
+      zIndex: 1,
+      removable: true,
+    });
 
     window.displayEventsOnMap = function (events) {
       window.eventItems = events;
@@ -21,6 +25,7 @@ script.onload = function () {
         marker.setMap(null);
       });
       window.eventMarkers = [];
+      window.eventMarkerData = [];
       window.eventInfoWindow.close();
 
       var bounds = new kakao.maps.LatLngBounds();
@@ -30,8 +35,12 @@ script.onload = function () {
         var longitude = Number(event.mapx);
         var latitude = Number(event.mapy);
 
-        if (!Number.isFinite(longitude) || !Number.isFinite(latitude) ||
-            longitude === 0 || latitude === 0) {
+        if (
+          !Number.isFinite(longitude) ||
+          !Number.isFinite(latitude) ||
+          longitude === 0 ||
+          latitude === 0
+        ) {
           delete event._markerIndex;
           return;
         }
@@ -45,9 +54,10 @@ script.onload = function () {
         marker.setMap(window.eventMap);
         event._markerIndex = markerCount;
         window.eventMarkers.push(marker);
+        window.eventMarkerData.push({ marker: marker, event: event });
 
         kakao.maps.event.addListener(marker, "click", function () {
-          window.focusItem(markerCount);
+          window.focusEvent(event);
         });
 
         bounds.extend(position);
@@ -73,18 +83,28 @@ script.onload = function () {
       window.pendingEvents = null;
     };
 
-    window.focusItem = function (markerIndex) {
-      var marker = window.eventMarkers[markerIndex];
-      if (!marker) {
+    window.focusEvent = function (event) {
+      var markerData = window.eventMarkerData.find(function (item) {
+        return item.event === event;
+      });
+
+      if (!markerData) {
         return;
       }
 
-      var events = window.eventItems;
-      var event = Array.isArray(events)
-        ? events.find(function (item) {
-            return item._markerIndex === markerIndex;
-          })
-        : null;
+      window.focusItem(markerData.event._markerIndex);
+    };
+
+    window.focusItem = function (markerIndex) {
+      var markerData = window.eventMarkerData.find(function (item) {
+        return item.event._markerIndex === markerIndex;
+      });
+      if (!markerData) {
+        return;
+      }
+
+      var marker = markerData.marker;
+      var event = markerData.event;
 
       var position = marker.getPosition();
       window.eventMap.setLevel(3);
@@ -108,7 +128,13 @@ script.onload = function () {
       var card = document.querySelector(
         '.event-card[data-marker-index="' + markerIndex + '"]',
       );
+
+      document.querySelectorAll(".event-card").forEach(function (item) {
+        item.classList.remove("event-card--selected");
+      });
+
       if (card) {
+        card.classList.add("event-card--selected");
         card.scrollIntoView({ block: "nearest" });
       }
     };
