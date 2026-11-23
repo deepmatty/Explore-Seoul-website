@@ -123,7 +123,14 @@ script.onload = function () {
 
       var title = document.createElement("strong");
       title.className = "boxtitle";
-      title.textContent = event ? event.title : "Event";
+      var mainTitle = event.title;
+      var koreanTitle = "";
+      const match = mainTitle?.match(/^([^(]+?)\s*\(([^)]+)\)$/);
+      if (match) {
+        mainTitle = match[1].trim();
+        koreanTitle = match[2].trim();
+      }
+      title.textContent = event ? mainTitle : "Event";
 
       var details = document.createElement("ul");
       var detailRow = document.createElement("li");
@@ -173,11 +180,6 @@ script.onload = function () {
       title.className = "title";
       title.textContent = event.title || "Untitled Event";
 
-      var header = document.createElement("div");
-      header.className = "info-overlay_header";
-      header.appendChild(closeButton);
-      header.appendChild(title);
-
       var details = document.createElement("ul");
 
       if (event.addr1) {
@@ -209,8 +211,8 @@ script.onload = function () {
         dateRow.appendChild(date);
         details.appendChild(dateRow);
       }
-
-      overlay.appendChild(header);
+      overlay.appendChild(closeButton);
+      overlay.appendChild(title);
       overlay.appendChild(details);
       document.getElementById("infoContainer").appendChild(overlay);
     };

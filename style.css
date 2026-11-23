@@ -195,9 +195,13 @@ ul {
 
 .info-overlay {
   position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto auto;
   width: calc(100% - 16px);
   height: auto;
-  margin: 8px;
+  padding: 12px;
+  margin-left: 8px;
   white-space: normal;
   word-break: normal;
   background: #ffffff;
@@ -205,29 +209,29 @@ ul {
 }
 
 .info-overlay_close-button {
+  grid-row: 1;
+  justify-self: start;
   border: solid black;
   border-width: 0 3px 3px 0;
   display: inline-block;
   padding: 3px;
   flex: 0 0 auto;
+  margin: 5px;
   background: transparent;
   cursor: pointer;
   transform: rotate(135deg);
   -webkit-transform: rotate(135deg);
 }
 
-.info-overlay_header {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: flex-start;
-  gap: 8px;
-  margin-bottom: 8px;
+.info-overlay > .title {
+  grid-row: 2;
+  justify-self: stretch;
+  text-align: left;
+  margin-top: 8px;
 }
 
-.info-overlay_header .title {
-  min-width: 0;
-  flex: 1;
+.info-overlay > ul {
+  grid-row: 3;
+  justify-self: stretch;
   text-align: left;
-  overflow-wrap: anywhere;
 }
