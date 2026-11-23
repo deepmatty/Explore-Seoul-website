@@ -16,6 +16,7 @@ script.onload = function () {
     window.eventMarkerData = [];
     var eventInfoWindow = new kakao.maps.CustomOverlay({
       zIndex: 10,
+      yAnchor: 1.2,
     });
     window.eventInfoWindow = eventInfoWindow;
 
@@ -56,7 +57,6 @@ script.onload = function () {
         var position = new kakao.maps.LatLng(latitude, longitude);
         var marker = new kakao.maps.Marker({
           position: position,
-          title: event.title || "Untitled Event",
         });
 
         marker.setMap(window.eventMap);
