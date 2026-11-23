@@ -7,16 +7,24 @@ script.onload = function () {
   kakao.maps.load(function () {
     var container = document.getElementById("mapContainer");
     var options = {
-      center: new kakao.maps.LatLng(33.450701, 126.570667),
+      center: new kakao.maps.LatLng(33.450701, 126.570667), // Make default center the user's location if possible, or else seoul station
       level: 3,
     };
 
     window.eventMap = new kakao.maps.Map(container, options);
     window.eventMarkers = [];
     window.eventMarkerData = [];
-    window.eventInfoWindow = new kakao.maps.InfoWindow({
-      zIndex: 1,
-      removable: true,
+    var eventInfoWindow = new kakao.maps.CustomOverlay({
+      zIndex: 10,
+    });
+    window.eventInfoWindow = eventInfoWindow;
+
+    kakao.maps.event.addListener(window.eventMap, "click", function () {
+      window.eventInfoWindow.setMap(null);
+    });
+
+    kakao.maps.event.addListener(window.eventMap, "click", function () {
+      window.eventInfoWindow.setMap(null);
     });
 
     window.displayEventsOnMap = function (events) {
@@ -26,7 +34,7 @@ script.onload = function () {
       });
       window.eventMarkers = [];
       window.eventMarkerData = [];
-      window.eventInfoWindow.close();
+      window.eventInfoWindow.setMap(null);
 
       var bounds = new kakao.maps.LatLngBounds();
       var markerCount = 0;
@@ -109,21 +117,27 @@ script.onload = function () {
       var position = marker.getPosition();
       window.eventMap.setLevel(3);
       window.eventMap.panTo(position);
+
       var infoContent = document.createElement("div");
-      infoContent.style.padding = "8px";
-      infoContent.style.minWidth = "180px";
-      infoContent.style.fontSize = "13px";
+      infoContent.className = "overlaybox";
 
       var title = document.createElement("strong");
+      title.className = "boxtitle";
       title.textContent = event ? event.title : "Event";
+
+      var details = document.createElement("ul");
+      var detailRow = document.createElement("li");
       var address = document.createElement("span");
+      address.className = "address";
       address.textContent = event && event.addr1 ? event.addr1 : "";
 
       infoContent.appendChild(title);
-      infoContent.appendChild(document.createElement("br"));
-      infoContent.appendChild(address);
+      detailRow.appendChild(address);
+      details.appendChild(detailRow);
+      infoContent.appendChild(details);
       window.eventInfoWindow.setContent(infoContent);
-      window.eventInfoWindow.open(window.eventMap, marker);
+      window.eventInfoWindow.setPosition(position);
+      window.eventInfoWindow.setMap(window.eventMap);
 
       var card = document.querySelector(
         '.event-card[data-marker-index="' + markerIndex + '"]',
