@@ -173,6 +173,11 @@ script.onload = function () {
       title.className = "title";
       title.textContent = event.title || "Untitled Event";
 
+      var header = document.createElement("div");
+      header.className = "info-overlay_header";
+      header.appendChild(closeButton);
+      header.appendChild(title);
+
       var details = document.createElement("ul");
 
       if (event.addr1) {
@@ -205,8 +210,7 @@ script.onload = function () {
         details.appendChild(dateRow);
       }
 
-      overlay.appendChild(closeButton);
-      overlay.appendChild(title);
+      overlay.appendChild(header);
       overlay.appendChild(details);
       document.getElementById("infoContainer").appendChild(overlay);
     };
