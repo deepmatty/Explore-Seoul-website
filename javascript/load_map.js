@@ -182,6 +182,7 @@ script.onload = function () {
 
       var details = document.createElement("ul");
 
+      // Display the event address if available
       if (event.addr1) {
         var addressRow = document.createElement("li");
         var address = document.createElement("span");
@@ -191,6 +192,7 @@ script.onload = function () {
         details.appendChild(addressRow);
       }
 
+      // Display the event dates if available
       if (event.eventstartdate || event.eventenddate) {
         var dateRow = document.createElement("li");
         var date = document.createElement("span");
@@ -211,6 +213,35 @@ script.onload = function () {
         dateRow.appendChild(date);
         details.appendChild(dateRow);
       }
+
+      // Make a button that redirects to kakao map with the event location
+      if (event.mapx && event.mapy) {
+        var mapButtonRow = document.createElement("li");
+        var mapButton = document.createElement("button");
+        mapButton.type = "button";
+        mapButton.className = "map-button";
+        mapButton.textContent = "Directions";
+        mapButton.addEventListener("click", function () {
+          var kakaoMapUrl = `https://map.kakao.com/link/map/${event.title},${event.mapy},${event.mapx}`;
+          window.open(kakaoMapUrl, "_blank");
+        });
+        mapButtonRow.appendChild(mapButton);
+        details.appendChild(mapButtonRow);
+      }
+
+      //add image if available
+      if (event.firstimage || event.firstimage2) {
+        var imageRow = document.createElement("li");
+        var imageContainer = document.createElement("div");
+        imageContainer.className = "img-container";
+        var image = document.createElement("img");
+        image.src = event.firstimage || event.firstimage2;
+        image.alt = event.title || "Event Image";
+        imageContainer.appendChild(image);
+        imageRow.appendChild(imageContainer);
+        details.appendChild(imageRow);
+      }
+
       overlay.appendChild(closeButton);
       overlay.appendChild(title);
       overlay.appendChild(details);
