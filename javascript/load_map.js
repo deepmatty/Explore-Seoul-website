@@ -3,15 +3,51 @@ script.type = "text/javascript";
 const API_KEY = CONFIG.KAKAO_API_KEY;
 script.src =
   "https://dapi.kakao.com/v2/maps/sdk.js?appkey=" + API_KEY + "&autoload=false";
+
+// Load the Kakao Map and initialize the map
 script.onload = function () {
   kakao.maps.load(function () {
+    var userlat = 37.5665; // Default latitude (Seoul)
+    var userlng = 126.978; // Default longitude (Seoul)
     var container = document.getElementById("mapContainer");
     var options = {
-      center: new kakao.maps.LatLng(33.450701, 126.570667), // Make default center the user's location if possible, or else seoul station
+      center: new kakao.maps.LatLng(userlat, userlng),
       level: 3,
     };
 
-    window.eventMap = new kakao.maps.Map(container, options);
+    var map = new kakao.maps.Map(container, options);
+    window.eventMap = map;
+    // Set custom marker image for the user's location
+    var imageSrc = "images/marker.png",
+      imageSize = new kakao.maps.Size(32, 32),
+      imageOption = { offset: new kakao.maps.Point(0, 0) };
+    var markerImage = new kakao.maps.MarkerImage(
+        imageSrc,
+        imageSize,
+        imageOption,
+      ),
+      markerPosition = new kakao.maps.LatLng(userlat, userlng);
+    var userMarker = new kakao.maps.Marker({
+      position: markerPosition,
+      image: markerImage,
+    });
+    userMarker.setMap(window.eventMap);
+
+    navigator.geolocation.getCurrentPosition(
+      function (position) {
+        userlat = position.coords.latitude;
+        userlng = position.coords.longitude;
+
+        var userPosition = new kakao.maps.LatLng(userlat, userlng);
+        userMarker.setPosition(userPosition);
+        window.eventMap.setCenter(userPosition);
+        userMarker.setMap(window.eventMap);
+      },
+      function (error) {
+        console.warn("Could not get the user's location:", error);
+      },
+    );
+    // Initialize global variables for markers and info windows
     window.eventMarkers = [];
     window.eventMarkerData = [];
     var eventInfoWindow = new kakao.maps.CustomOverlay({
@@ -19,10 +55,6 @@ script.onload = function () {
       yAnchor: 1.2,
     });
     window.eventInfoWindow = eventInfoWindow;
-
-    kakao.maps.event.addListener(window.eventMap, "click", function () {
-      window.eventInfoWindow.setMap(null);
-    });
 
     kakao.maps.event.addListener(window.eventMap, "click", function () {
       window.eventInfoWindow.setMap(null);
@@ -148,7 +180,7 @@ script.onload = function () {
 
       window.displayInfoOverlay(event);
     };
-
+    // Function to display the event details overlay when an event card  or marker is clicked
     window.displayInfoOverlay = function (event) {
       var eventList = document.getElementById("eventList");
       if (eventList) {
