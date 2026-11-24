@@ -1,6 +1,6 @@
 # Explore Seoul
 
-_Find events in Seoul_
+_Explore Cultural Events in Seoul_
 
 ## Description
 
