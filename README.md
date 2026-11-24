@@ -33,6 +33,8 @@ Screenshots
 
 **Prerequisits** : Node JS (v24.7.0), npx (11.5.1)
 
+> NB! In order to run this project, you need to have a config.js file that contains the API keys for Kakao Map and the Korean tourist information. Link to the APIs are in [Tech Stack](#tech-stack)
+
 1. `cd` to the root of the project
 
 2. **Type the following command in terminal**
