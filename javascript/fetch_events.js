@@ -80,19 +80,19 @@ async function displayEvents(events) {
       card.appendChild(koreanTitleElement);
     }
     card.appendChild(address);
-    // Add event date if available, formatting it as YYYY-MM-DD - YYYY-MM-DD
+    // Add event date if available, formatting it as YYYY.MM.DD - YYYY.MM.DD
     if (event.eventstartdate || event.eventenddate) {
       const dateText = document.createElement("p");
       var eventStartDate = event.eventstartdate;
       var startYear = eventStartDate ? eventStartDate.substring(0, 4) : "";
       var startMonth = eventStartDate ? eventStartDate.substring(4, 6) : "";
       var startDay = eventStartDate ? eventStartDate.substring(6, 8) : "";
-      var eventStartDateFormatted = `${startYear}-${startMonth}-${startDay}`;
+      var eventStartDateFormatted = `${startYear}.${startMonth}.${startDay}`;
       var eventEndDate = event.eventenddate;
       var endYear = eventEndDate ? eventEndDate.substring(0, 4) : "";
       var endMonth = eventEndDate ? eventEndDate.substring(4, 6) : "";
       var endDay = eventEndDate ? eventEndDate.substring(6, 8) : "";
-      var eventEndDateFormatted = `${endYear}-${endMonth}-${endDay}`;
+      var eventEndDateFormatted = `${endYear}.${endMonth}.${endDay}`;
       dateText.className = "event-card__date";
       dateText.textContent =
         `${eventStartDateFormatted} - ${eventEndDateFormatted}`.trim();

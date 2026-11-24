@@ -241,17 +241,17 @@ script.onload = function () {
         var dateRow = document.createElement("li");
         var date = document.createElement("span");
         date.className = "details";
-        // Format the date as YYYY-MM-DD
+        // Format the date as YYYY.MM.DD - YYYY.MM.DD
         var eventStartDate = event.eventstartdate;
         var startYear = eventStartDate ? eventStartDate.substring(0, 4) : "";
         var startMonth = eventStartDate ? eventStartDate.substring(4, 6) : "";
         var startDay = eventStartDate ? eventStartDate.substring(6, 8) : "";
-        var eventStartDateFormatted = `${startYear}-${startMonth}-${startDay}`;
+        var eventStartDateFormatted = `${startYear}.${startMonth}.${startDay}`;
         var eventEndDate = event.eventenddate;
         var endYear = eventEndDate ? eventEndDate.substring(0, 4) : "";
         var endMonth = eventEndDate ? eventEndDate.substring(4, 6) : "";
         var endDay = eventEndDate ? eventEndDate.substring(6, 8) : "";
-        var eventEndDateFormatted = `${endYear}-${endMonth}-${endDay}`;
+        var eventEndDateFormatted = `${endYear}.${endMonth}.${endDay}`;
         date.textContent =
           `${eventStartDateFormatted} - ${eventEndDateFormatted}`.trim();
         dateRow.appendChild(date);
