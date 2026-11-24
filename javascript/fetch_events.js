@@ -8,6 +8,7 @@ const day = String(d.getDate()).padStart(2, "0");
 
 const yyyymmdd = `${year}${month}${day}`;
 
+// Function to fetch events from the API. Events are filtered by the current date and a specific region code (lDongRegnCd=11 for Seoul).
 async function fetchEvents() {
   const API_KEY = CONFIG.EVENT_API_KEY;
 
@@ -31,6 +32,7 @@ async function fetchEvents() {
   }
 }
 
+// Display events in the event list (left) and on the map (right)
 async function displayEvents(events) {
   const eventList = document.getElementById("eventList");
   eventList.innerHTML = "";
@@ -48,6 +50,7 @@ async function displayEvents(events) {
 
   events.forEach((event) => {
     const card = document.createElement("article");
+    // Separate the main title and Korean title from the event title
     var mainTitle = event.title;
     var koreanTitle = "";
     const match = mainTitle?.match(/^([^(]+?)\s*\(([^)]+)\)$/);
@@ -59,7 +62,7 @@ async function displayEvents(events) {
     if (typeof event._markerIndex === "number") {
       card.dataset.markerIndex = String(event._markerIndex);
     }
-
+    // Create and append the title, Korean title, and address elements to the card
     const title = document.createElement("h3");
     title.className = "event-card__title";
     title.textContent = mainTitle || "Untitled Event";
@@ -77,7 +80,7 @@ async function displayEvents(events) {
       card.appendChild(koreanTitleElement);
     }
     card.appendChild(address);
-
+    // Add event date if available, formatting it as YYYY-MM-DD - YYYY-MM-DD
     if (event.eventstartdate || event.eventenddate) {
       const dateText = document.createElement("p");
       var eventStartDate = event.eventstartdate;
@@ -92,10 +95,11 @@ async function displayEvents(events) {
       var eventEndDateFormatted = `${endYear}-${endMonth}-${endDay}`;
       dateText.className = "event-card__date";
       dateText.textContent =
-        `${eventStartDateFormatted} ~ ${eventEndDateFormatted}`.trim();
+        `${eventStartDateFormatted} - ${eventEndDateFormatted}`.trim();
       card.appendChild(dateText);
     }
 
+    // Add click event listener to the card to focus on the corresponding marker on the map
     card.addEventListener("click", () => {
       if (
         typeof event._markerIndex === "number" &&
