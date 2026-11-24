@@ -6,7 +6,8 @@ _Explore Cultural Events in Seoul_
 
 **Explore Seoul** is a website that retrieves up-to-date information on active events in Seoul. The events are displayed on a map UI for easy visualisation of the events' locations.
 
-Screenshots
+![home-page](<images/Screenshot 2026-11-24 at 23.11.34.png>)
+![event-page](image.png)
 
 ## User Stories (features)
 
