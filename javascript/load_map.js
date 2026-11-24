@@ -32,7 +32,7 @@ script.onload = function () {
       image: markerImage,
     });
     userMarker.setMap(window.eventMap);
-
+    // Try to get the user's current location and update the map center and user marker position
     navigator.geolocation.getCurrentPosition(
       function (position) {
         userlat = position.coords.latitude;
@@ -59,7 +59,7 @@ script.onload = function () {
     kakao.maps.event.addListener(window.eventMap, "click", function () {
       window.eventInfoWindow.setMap(null);
     });
-
+    // Function to display events on the map with markers and info windows
     window.displayEventsOnMap = function (events) {
       window.eventItems = events;
       window.eventMarkers.forEach(function (marker) {
@@ -123,6 +123,7 @@ script.onload = function () {
       window.pendingEvents = null;
     };
 
+    // Function to focus on a specific event
     window.focusEvent = function (event) {
       var markerData = window.eventMarkerData.find(function (item) {
         return item.event === event;
@@ -134,7 +135,7 @@ script.onload = function () {
 
       window.focusItem(markerData.event._markerIndex);
     };
-
+    // Function to focus on a specific marker by its index
     window.focusItem = function (markerIndex) {
       var markerData = window.eventMarkerData.find(function (item) {
         return item.event._markerIndex === markerIndex;
@@ -207,12 +208,23 @@ script.onload = function () {
           eventList.style.display = "";
         }
       });
-
+      var mainTitle = event.title;
+      var koreanTitle = "";
+      const match = mainTitle?.match(/^([^(]+?)\s*\(([^)]+)\)$/);
+      if (match) {
+        mainTitle = match[1].trim();
+        koreanTitle = match[2].trim();
+      }
       var title = document.createElement("strong");
       title.className = "title";
-      title.textContent = event.title || "Untitled Event";
+      title.textContent = mainTitle || "Untitled Event";
 
       var details = document.createElement("ul");
+
+      const koreanTitleElement = document.createElement("p");
+      koreanTitleElement.className = "event-card__korean-title";
+      koreanTitleElement.textContent = koreanTitle;
+      details.appendChild(koreanTitleElement);
 
       // Display the event address if available
       if (event.addr1) {
