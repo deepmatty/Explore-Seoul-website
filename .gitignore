@@ -1,3 +1,4 @@
 config.js
 api.py
 *.json
+.DS_Store
